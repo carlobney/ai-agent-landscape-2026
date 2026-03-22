@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Agent Landscape 2026</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --accent: #ffffff;
+    --muted: #666;
+    --text: #f0f0f0;
+    --tag: #2a2a2a;
+    --radius: 12px;
+    --slide-max: 680px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  #progress-bar { height: 3px; background: var(--muted); flex-shrink: 0; }
+  #progress-fill { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+
+  #deck { flex: 1; overflow: hidden; position: relative; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 24px;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.35s ease;
+    overflow-y: auto;
+  }
+
+  .slide.active { opacity: 1; transform: translateX(0); }
+  .slide.prev { opacity: 0; transform: translateX(-100%); }
+
+  .slide-inner { width: 100%; max-width: var(--slide-max); }
+  .slide-title .slide-inner { text-align: center; }
+
+  .slide-kicker {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+  }
+
+  h1 { font-size: clamp(28px, 7vw, 52px); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(22px, 5vw, 36px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 20px; }
+  h3 { font-size: 16px; font-weight: 600; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .slide-subtitle { font-size: clamp(15px, 3vw, 18px); color: var(--muted); margin-top: 12px; line-height: 1.5; }
+
+  p { font-size: clamp(15px, 3.5vw, 18px); line-height: 1.65; color: var(--text); margin-bottom: 12px; }
+
+  ul, ol { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  li {
+    font-size: clamp(14px, 3.2vw, 17px); line-height: 1.5;
+    padding: 12px 16px; background: var(--surface); border-radius: 8px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+
+  li::before { content: '→'; color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+
+  .tag {
+    display: inline-block; background: var(--tag); border-radius: 6px;
+    padding: 4px 10px; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 16px;
+  }
+
+  .callout { font-size: clamp(36px, 10vw, 72px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 8px; }
+  .callout-label { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  hr { border: none; border-top: 1px solid #222; margin: 20px 0; }
+
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 12px 16px;
+    font-size: clamp(15px, 3.5vw, 20px); font-style: italic; line-height: 1.6; color: #ccc; margin: 16px 0;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 8px; }
+
+  .grid-cell { background: var(--surface); border-radius: var(--radius); padding: 16px; }
+  .grid-cell-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+  .grid-cell-value { font-size: clamp(14px, 3vw, 16px); font-weight: 600; }
+
+  .star-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--surface); border-radius: 8px; margin-bottom: 8px; }
+  .star-name { font-weight: 700; font-size: 15px; flex: 0 0 100px; }
+  .star-lang { font-size: 12px; color: var(--muted); flex: 0 0 50px; }
+  .star-bar-wrap { flex: 1; background: #222; border-radius: 4px; height: 6px; }
+  .star-bar { height: 6px; border-radius: 4px; background: #fff; }
+  .star-count { font-size: 13px; color: var(--muted); flex: 0 0 50px; text-align: right; }
+
+  .trend-pill {
+    display: inline-block; padding: 6px 14px; border-radius: 99px;
+    background: var(--surface); font-size: 14px; font-weight: 500;
+    margin: 4px; border: 1px solid #2a2a2a;
+  }
+
+  #nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; flex-shrink: 0; border-top: 1px solid #1a1a1a; }
+
+  .nav-btn {
+    background: var(--surface); border: none; color: var(--text);
+    width: 44px; height: 44px; border-radius: 50%; font-size: 20px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, opacity 0.15s; -webkit-tap-highlight-color: transparent;
+  }
+  .nav-btn:disabled { opacity: 0.2; cursor: default; }
+  .nav-btn:not(:disabled):active { background: #2a2a2a; }
+  #counter { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<div id="deck">
+
+  <!-- 1. TITLE -->
+  <div class="slide slide-title">
+    <div class="slide-inner">
+      <div class="slide-kicker">Research Brief · March 2026</div>
+      <h1>AI Agent Landscape</h1>
+      <p class="slide-subtitle">Personal assistant gateways, the claw ecosystem, and what it means for how we build</p>
+    </div>
+  </div>
+
+  <!-- 2. WHAT THIS SPACE IS -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">The Category</span>
+      <h2>Personal AI Assistant Gateways</h2>
+      <ul>
+        <li>Self-hosted AI agents that live on your hardware</li>
+        <li>Connect to messaging channels you already use (WhatsApp, Telegram, iMessage, Discord…)</li>
+        <li>Agent runtime with tools, memory, skills, and scheduling</li>
+        <li>You own the data. You control the model. You set the rules.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. OPENCLAW STATS -->
+  <div class="slide">
+    <div class="slide-inner" style="text-align:center">
+      <span class="tag">The OG</span>
+      <div class="callout">330k</div>
+      <div class="callout-label">GitHub Stars — OpenClaw</div>
+      <p class="slide-subtitle" style="margin-top:16px">TypeScript · MIT · by @steipete + @badlogicc<br>The reference implementation everyone benchmarks against</p>
+    </div>
+  </div>
+
+  <!-- 4. OPENCLAW WHAT IT IS -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">OpenClaw</span>
+      <h2>The Foundation</h2>
+      <ul>
+        <li>20+ messaging channels — WhatsApp, Telegram, Discord, Signal, iMessage, Matrix, Slack…</li>
+        <li>35+ model providers. Plugin architecture. Skills via ClawHub.</li>
+        <li>Multi-agent routing — multiple isolated personas per gateway</li>
+        <li>Canvas, browser control, cron, voice, iOS/Android nodes</li>
+        <li>History: Warelay → Clawdbot → Moltbot → OpenClaw</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 5. THE CHALLENGERS - STAR CHART -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">The Field</span>
+      <h2>Who's Got Traction</h2>
+      <div class="star-row">
+        <span class="star-name">🦞 OpenClaw</span>
+        <span class="star-lang">TS</span>
+        <div class="star-bar-wrap"><div class="star-bar" style="width:100%"></div></div>
+        <span class="star-count">330k</span>
+      </div>
+      <div class="star-row">
+        <span class="star-name">🦀 ZeroClaw</span>
+        <span class="star-lang">Rust</span>
+        <div class="star-bar-wrap"><div class="star-bar" style="width:8.6%"></div></div>
+        <span class="star-count">28k</span>
+      </div>
+      <div class="star-row">
+        <span class="star-name">🦐 PicoClaw</span>
+        <span class="star-lang">Go</span>
+        <div class="star-bar-wrap"><div class="star-bar" style="width:7.6%"></div></div>
+        <span class="star-count">25k</span>
+      </div>
+      <div class="star-row">
+        <span class="star-name">🐈 NanoBot</span>
+        <span class="star-lang">Python</span>
+        <div class="star-bar-wrap"><div class="star-bar" style="width:5.5%"></div></div>
+        <span class="star-count">18k</span>
+      </div>
+      <div class="star-row">
+        <span class="star-name">🐾 CoPaw</span>
+        <span class="star-lang">Python</span>
+        <div class="star-bar-wrap"><div class="star-bar" style="width:3.9%"></div></div>
+        <span class="star-count">13k</span>
+      </div>
+      <div class="star-row">
+        <span class="star-name">🐍 Hermes</span>
+        <span class="star-lang">Python</span>
+        <div class="star-bar-wrap"><div class="star-bar" style="width:3%"></div></div>
+        <span class="star-count">10k</span>
+      </div>
+      <div class="star-row">
+        <span class="star-name">🕳️ NullClaw</span>
+        <span class="star-lang">Zig</span>
+        <div class="star-bar-wrap"><div class="star-bar" style="width:2%"></div></div>
+        <span class="star-count">6.7k</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. THE LANGUAGE WARS -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">The Language Wars</span>
+      <h2>Runtime as Identity</h2>
+      <div class="grid-2">
+        <div class="grid-cell">
+          <div class="grid-cell-label">TypeScript (OC)</div>
+          <div class="grid-cell-value">&gt;1 GB RAM</div>
+        </div>
+        <div class="grid-cell">
+          <div class="grid-cell-label">Python (Hermes)</div>
+          <div class="grid-cell-value">&gt;100 MB RAM</div>
+        </div>
+        <div class="grid-cell">
+          <div class="grid-cell-label">Go (PicoClaw)</div>
+          <div class="grid-cell-value">&lt;10 MB RAM</div>
+        </div>
+        <div class="grid-cell">
+          <div class="grid-cell-label">Rust (ZeroClaw)</div>
+          <div class="grid-cell-value">&lt;5 MB RAM</div>
+        </div>
+      </div>
+      <p class="slide-subtitle" style="margin-top:16px">Zig (NullClaw): <strong style="color:#fff">~1 MB</strong> · 678KB binary · &lt;2ms startup<br>C (zclaw): <strong style="color:#fff">888KB total</strong> — runs on a $5 ESP32</p>
+    </div>
+  </div>
+
+  <!-- 7. ZEROCLAW -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">ZeroClaw · 28k ⭐ · Rust</span>
+      <h2>OpenClaw on a $10 Board</h2>
+      <ul>
+        <li>Built by Harvard/MIT/Sundai.Club students</li>
+        <li>Same channels as OpenClaw + DingTalk, Lark, QQ, Reddit, LinkedIn, Twitter</li>
+        <li>Hardware peripheral support — ESP32, STM32, Arduino, Raspberry Pi</li>
+        <li>Explicit "Migrating from OpenClaw" guide built in</li>
+        <li>28+ README languages — global reach by design</li>
+      </ul>
+      <blockquote style="margin-top:16px">"99% less memory than OpenClaw. 98% cheaper than a Mac mini."</blockquote>
+    </div>
+  </div>
+
+  <!-- 8. PICOCLAW -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">PicoClaw · 25k ⭐ · Go · Sipeed</span>
+      <h2>0 → 25k Stars in 5 Weeks</h2>
+      <ul>
+        <li>Made by Sipeed (hardware company — LicheeRV Nano, RISC-V boards)</li>
+        <li>95% AI-bootstrapped — the agent wrote its own codebase</li>
+        <li>Single binary: RISC-V, ARM, MIPS, x86. One-click deploy.</li>
+        <li>MCP protocol support · Vision pipeline · JSONL memory</li>
+        <li>Sub-agent status tracking, model routing, Docker Compose</li>
+      </ul>
+      <p class="slide-subtitle" style="margin-top:12px">⚠️ Pump.fun scam tokens tried to piggyback. That's how viral it got.</p>
+    </div>
+  </div>
+
+  <!-- 9. HERMES -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">Hermes Agent · 10k ⭐ · Nous Research</span>
+      <h2>The Only One with a Learning Loop</h2>
+      <ul>
+        <li>Creates skills from experience. Improves them during use.</li>
+        <li>FTS5 session search + LLM summarization for cross-session recall</li>
+        <li>Honcho dialectic user modeling — builds a model of who you are over time</li>
+        <li>6 terminal backends: local, Docker, SSH, Daytona, Singularity, Modal</li>
+        <li>Serverless persistence — hibernates when idle, wakes on demand</li>
+        <li><code>hermes claw migrate</code> — explicit OpenClaw migration built in</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 10. NANOBOT + COPAW -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">The Python Camp</span>
+      <h2>NanoBot + CoPaw</h2>
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="grid-cell">
+          <div class="grid-cell-label">NanoBot · HKUDS</div>
+          <div class="grid-cell-value" style="font-size:13px; font-weight:400; margin-top:6px">Hong Kong Univ of Science. Same team as LightRAG. "99% fewer lines than OpenClaw." Daily releases. Feishu/DingTalk/QQ first-class.</div>
+        </div>
+        <div class="grid-cell">
+          <div class="grid-cell-label">CoPaw · Alibaba DAMO</div>
+          <div class="grid-cell-value" style="font-size:13px; font-weight:400; margin-top:6px">Enterprise China channels. DingTalk AI Card replies. Skill security scanner. v0.1.0 just shipped March 2026.</div>
+        </div>
+      </div>
+      <p class="slide-subtitle">Both signal: China is a major player. DingTalk/Feishu/QQ are table stakes there.</p>
+    </div>
+  </div>
+
+  <!-- 11. THE EDGE EXOTICA -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">The Edge Exotica</span>
+      <h2>How Small Can You Go?</h2>
+      <div class="grid-2">
+        <div class="grid-cell">
+          <div class="grid-cell-label">NullClaw · Zig</div>
+          <div class="grid-cell-value">678 KB binary<br><span style="font-weight:400; font-size:13px; color:var(--muted)">~1MB RAM · &lt;2ms startup · $5 hardware · 5,300+ tests</span></div>
+        </div>
+        <div class="grid-cell">
+          <div class="grid-cell-label">zclaw · C · ESP32</div>
+          <div class="grid-cell-value">888 KB total<br><span style="font-weight:400; font-size:13px; color:var(--muted)">AI on a $5 microcontroller. GPIO control. Cron. Telegram chat. FreeRTOS.</span></div>
+        </div>
+      </div>
+      <p class="slide-subtitle" style="margin-top:16px">Neither is in our space — but they prove the category is fracturing down to hardware level.</p>
+    </div>
+  </div>
+
+  <!-- 12. OPENCLAW ECOSYSTEM -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">OpenClaw Ecosystem</span>
+      <h2>Not Competitors — Wrappers</h2>
+      <ul>
+        <li><strong>AlphaClaw (812⭐)</strong> — Browser management UI + Docker harness. Guided onboarding, watchdog, Git sync. One-click Railway/Render deploy. No CLI required.</li>
+        <li><strong>IronClaw (3⭐)</strong> — Security-hardened Docker factory. Read-only filesystem, non-root UID, per-agent containers. Pi one-command setup.</li>
+        <li><strong>AionUi</strong> — Desktop cowork app wrapping Claude Code, Codex, OpenClaw, and 12+ agents in a unified local UI.</li>
+      </ul>
+      <p class="slide-subtitle" style="margin-top:12px">330k stars creates gravity. OpenClaw is becoming a platform, not just a tool.</p>
+    </div>
+  </div>
+
+  <!-- 13. KEY TRENDS -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">Key Trends</span>
+      <h2>What the Field Tells Us</h2>
+      <ul>
+        <li><strong>Language wars</strong> — everyone benchmarks RAM/startup vs. OpenClaw. TypeScript = "fat."</li>
+        <li><strong>China is dominant</strong> — NanoBot, CoPaw, ZeroClaw all have heavy Chinese communities. DingTalk/Feishu = required.</li>
+        <li><strong>"$10 board" narrative</strong> — ZeroClaw, PicoClaw, NullClaw all positioning against Mac mini cost.</li>
+        <li><strong>Memory is the battlefield</strong> — Hermes is the only one with autonomous skill creation. Everyone else is file-based.</li>
+        <li><strong>Migration paths as strategy</strong> — Hermes and ZeroClaw both ship <code>claw migrate</code>. Lower switching cost = faster growth.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 14. THE REAL INSIGHT - HORIZONTAL vs VERTICAL -->
+  <div class="slide">
+    <div class="slide-inner" style="text-align:center">
+      <span class="tag">The Gap</span>
+      <h2>Every Claw is Horizontal</h2>
+      <p style="font-size:clamp(16px, 4vw, 22px); line-height:1.6; margin-top:8px">None of them are building for a specific domain.</p>
+      <hr>
+      <p style="font-size:clamp(14px, 3.5vw, 18px); color:var(--muted); line-height:1.65">General-purpose personal assistant infrastructure vs. an AI that knows what a $2M med spa needs at 8am on a Tuesday before the front desk arrives.</p>
+      <p style="font-size:clamp(15px, 3.5vw, 19px); font-weight:600; margin-top:20px">That domain layer is uncrowded.</p>
+    </div>
+  </div>
+
+  <!-- 15. HOW THIS MAPS TO US -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">How This Maps to XiVara</span>
+      <h2>The Claws are the Substrate</h2>
+      <ul>
+        <li><strong>OpenClaw</strong> — current infrastructure. Powers Carl, Audrey, Mork, Frederick operating on their vaults.</li>
+        <li><strong>Hermes memory model</strong> — the R&D reference for what gets encoded into Vivian's foundation.</li>
+        <li><strong>AlphaClaw patterns</strong> — how non-technical operators manage agents. Relevant for Audrey's setup.</li>
+        <li><strong>ZeroClaw/PicoClaw</strong> — footprint plays. Watch if the fleet needs to run leaner.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 16. THE FEEDBACK LOOP -->
+  <div class="slide">
+    <div class="slide-inner">
+      <span class="tag">The Architecture</span>
+      <h2>Fleet → Learning → Vivian</h2>
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="grid-cell">
+          <div class="grid-cell-label">Individual Brains</div>
+          <div class="grid-cell-value" style="font-size:13px; font-weight:400; margin-top:6px">Obsidian vaults — personal context and memory per exec agent</div>
+        </div>
+        <div class="grid-cell">
+          <div class="grid-cell-label">Shared Brain</div>
+          <div class="grid-cell-value" style="font-size:13px; font-weight:400; margin-top:6px">Notion — team coordination and canonical facts</div>
+        </div>
+        <div class="grid-cell" style="grid-column: span 2">
+          <div class="grid-cell-label">Spa Ops Brain</div>
+          <div class="grid-cell-value" style="font-size:13px; font-weight:400; margin-top:6px">Vivian — same architecture, domain-trained on clinic operations. XiVara's intent encoded at infrastructure level, not runtime.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 17. CLOSING QUOTE -->
+  <div class="slide slide-title">
+    <div class="slide-inner">
+      <blockquote style="text-align:left; font-size:clamp(16px,4vw,22px); border-left-color:#fff">"The fleet is the lab. Vivian is the product."</blockquote>
+      <p class="slide-subtitle" style="margin-top:24px">Every pattern that works running Carl and Audrey becomes signal for what gets encoded into Vivian's foundation. The company runs on agents building an agent.</p>
+      <hr style="margin-top:24px">
+      <p style="color:var(--muted); font-size:13px; margin-top:16px">obney.ai / XiVara — Carl · March 2026<br>Full research: workspace/research/ai-agent-landscape-2026-03-22.md</p>
+    </div>
+  </div>
+
+</div>
+
+<nav id="nav">
+  <button class="nav-btn" id="btn-prev" onclick="go(-1)" aria-label="Previous">←</button>
+  <span id="counter">1 / 1</span>
+  <button class="nav-btn" id="btn-next" onclick="go(1)" aria-label="Next">→</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let cur = 0, startX = 0;
+
+  function render() {
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === cur) s.classList.add('active');
+      else if (i < cur) s.classList.add('prev');
+    });
+    document.getElementById('counter').textContent = `${cur + 1} / ${slides.length}`;
+    document.getElementById('progress-fill').style.width = `${((cur + 1) / slides.length) * 100}%`;
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').disabled = cur === slides.length - 1;
+  }
+
+  function go(dir) {
+    const next = cur + dir;
+    if (next >= 0 && next < slides.length) { cur = next; render(); }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+  });
+
+  document.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+
+  render();
+</script>
+</body>
+</html>
